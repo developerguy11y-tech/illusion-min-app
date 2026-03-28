@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Illusion App Pro</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* 🖼 Asosiy Illyuziya Markazi */
+        canvas {
+            background: #fff;
+            border: 4px solid #333;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.1);
+            max-width: 90vw;
+            max-height: 90vw;
+        }
+
+        .controls {
+            margin-top: 30px;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-next {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+        }
+
+        .btn-row { display: flex; gap: 10px; }
+        .btn-sub {
+            flex: 1;
+            background: #1a1a1a;
+            color: white;
+            border: 1px solid #444;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        h2 { font-size: 14px; letter-spacing: 3px; color: #666; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <h2 id="title">TYPE: KITAOKA SPIRAL</h2>
+    <canvas id="illusionCanvas" width="400" height="400"></canvas>
+
+    <div class="controls">
+        <button class="btn-next" onclick="next()">Keyingi Illyuziya ➔</button>
+        <div class="btn-row">
+            <button class="btn-sub" onclick="restart()">⏪ Boshiga</button>
+            <button class="btn-sub" onclick="toggleMotion()">⏸ To'xtatish</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('illusionCanvas');
+        const ctx = canvas.getContext('2d');
+        let mode = 1;
+        let rotation = 0;
+        let isMoving = true;
+
+        function draw() {
+            ctx.clearRect(0, 0, 400, 400);
+            ctx.save();
+            ctx.translate(200, 200);
+            
+            if (mode === 1) drawKitaoka();
+            if (mode === 2) drawSnake();
+            if (mode === 3) drawTunnel();
+
+            ctx.restore();
+            if (isMoving) rotation += 0.02;
+            requestAnimationFrame(draw);
+        }
+
+        // 1. Kitaoka Spirali (Aylanayotgandek tuyuladi)
+        function drawKitaoka() {
+            for (let i = 0; i < 360; i += 15) {
+                ctx.rotate(15 * Math.PI / 180);
+                for (let r = 20; r < 200; r += 20) {
+                    ctx.fillStyle = (i + r) % 40 === 0 ? "#000" : "#fff";
+                    ctx.fillRect(r, 0, 15, 15);
+                    ctx.strokeStyle = "#888";
+                    ctx.strokeRect(r, 0, 15, 15);
+                }
+            }
+        }
+
+        // 2. Harakatlanuvchi "Ilonlar" (Statik rasm qimirlaydi)
+        function drawSnake() {
+            for (let r = 180; r > 0; r -= 30) {
+                let currentRot = (r % 60 === 0) ? rotation : -rotation;
+                ctx.save();
+                ctx
